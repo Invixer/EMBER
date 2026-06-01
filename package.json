@@ -1,0 +1,17 @@
+{
+  "name": "ember-trader",
+  "version": "1.0.0",
+  "description": "EMBER — a compliance-first, small-account swing-trading bot (EMA crossover + RSI). PDT-aware, cash-settlement-aware, paper-by-default.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "ws": "^8.17.0"
+  },
+  "license": "MIT"
+}

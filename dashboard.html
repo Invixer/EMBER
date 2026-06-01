@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EMBER · Spark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0a09; --bg2:#15110e; --panel:#1a1512; --panel2:#211a15;
+    --line:#2c231d; --ink:#f3e7da; --muted:#9a8979; --faint:#6b5d51;
+    --ember:#ff7a18; --ember2:#ffb35c; --glow:#ff5a1f;
+    --up:#5fd08a; --down:#ff5d5d; --gold:#ffd27a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(1200px 500px at 80% -10%, rgba(255,90,31,.10), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(255,122,24,.06), transparent 55%),
+      var(--bg);
+    color:var(--ink); font-family:'Hanken Grotesk',sans-serif;
+    -webkit-font-smoothing:antialiased; padding:28px 22px 60px; min-height:100%;
+  }
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.035;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+  .wrap{max-width:1180px;margin:0 auto;position:relative}
+  .mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+  a{color:var(--ember2)}
+
+  /* header */
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;
+    border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:24px;
+    animation:rise .6s ease both}
+  .brand{display:flex;align-items:baseline;gap:14px}
+  .mark{font-family:'Fraunces',serif;font-weight:900;font-size:42px;letter-spacing:-.02em;line-height:.9;
+    background:linear-gradient(180deg,#fff 5%,var(--ember2) 60%,var(--ember) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 38px rgba(255,90,31,.35)}
+  .mark .flame{font-size:34px;filter:drop-shadow(0 0 10px var(--glow))}
+  .tag{font-size:12.5px;color:var(--muted);letter-spacing:.04em;max-width:360px;line-height:1.45}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .chip{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    padding:6px 11px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--panel)}
+  .chip b{color:var(--ink);font-weight:500}
+  .chip.sim{border-color:#2f6b46;color:#9be3b6;background:rgba(95,208,138,.07)}
+  .chip.live{border-color:#7a2b2b;color:#ff9a9a;background:rgba(255,93,93,.08);animation:pulse 2s infinite}
+  .chip.open{border-color:var(--ember);color:var(--ember2)}
+
+  .grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:start}
+  @media(max-width:880px){.grid{grid-template-columns:1fr}}
+  .panel{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+    border-radius:16px;padding:20px 22px;animation:rise .6s ease both}
+  .panel h2{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--faint);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .panel h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ember);box-shadow:0 0 10px var(--glow)}
+
+  /* hero equity */
+  .equity{font-family:'Fraunces',serif;font-weight:600;font-size:58px;line-height:1;letter-spacing:-.02em}
+  .equity small{font-size:22px;color:var(--muted);font-weight:400}
+  .delta{font-family:'JetBrains Mono',monospace;font-size:14px;margin-top:6px}
+  .meta-row{display:flex;gap:26px;flex-wrap:wrap;margin-top:18px}
+  .meta b{display:block;font-family:'JetBrains Mono',monospace;font-size:18px;margin-top:3px}
+  .meta span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+
+  /* goal bar */
+  .goal{margin-top:22px}
+  .goal .label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:7px}
+  .track{height:12px;border-radius:999px;background:#0d0a08;border:1px solid var(--line);overflow:hidden;position:relative}
+  .fill{height:100%;background:linear-gradient(90deg,var(--glow),var(--ember2));border-radius:999px;
+    box-shadow:0 0 18px rgba(255,90,31,.6);transition:width .8s cubic-bezier(.2,.8,.2,1);min-width:2px}
+  .reality{margin-top:14px;font-size:12px;line-height:1.5;color:var(--gold);
+    border-left:2px solid var(--ember);padding-left:12px;background:rgba(255,122,24,.04);padding:10px 12px;border-radius:0 8px 8px 0}
+
+  /* compliance */
+  .kv{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+  .kv:last-child{border-bottom:0}
+  .kv .k{color:var(--muted)}
+  .kv .v{font-family:'JetBrains Mono',monospace}
+  .badge-ok{color:var(--up)} .badge-warn{color:var(--gold)} .badge-bad{color:var(--down)}
+
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--faint);text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);font-weight:500}
+  th:first-child,td:first-child{text-align:left}
+  td{padding:9px 6px;border-bottom:1px solid rgba(44,35,29,.55);font-family:'JetBrains Mono',monospace}
+  tr:last-child td{border-bottom:0}
+  .sym{font-family:'Hanken Grotesk',sans-serif;font-weight:700;letter-spacing:.02em}
+  .pos{color:var(--up)} .neg{color:var(--down)}
+  .empty{color:var(--faint);font-size:13px;padding:14px 4px;text-align:center;font-style:italic}
+  .reason{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+    border:1px solid var(--line);border-radius:5px;padding:2px 6px}
+
+  /* strategy chips */
+  .schips{display:flex;flex-wrap:wrap;gap:8px}
+  .schip{font-family:'JetBrains Mono',monospace;font-size:11px;padding:7px 10px;border-radius:8px;
+    background:#0e0b09;border:1px solid var(--line);color:var(--muted)}
+  .schip b{color:var(--ember2);font-weight:500}
+
+  /* log */
+  .log{font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.7;max-height:240px;overflow-y:auto;
+    color:var(--muted)}
+  .log div{white-space:pre-wrap;word-break:break-word}
+  .log .o{color:var(--ember2)} .log .c{color:var(--ink)} .log .k{color:var(--down)}
+  .log::-webkit-scrollbar{width:8px}.log::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+
+  .full{grid-column:1/-1}
+  .foot{margin-top:28px;font-size:11px;color:var(--faint);line-height:1.6;text-align:center}
+
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,93,93,.35)}50%{box-shadow:0 0 0 6px rgba(255,93,93,0)}}
+  .panel:nth-child(2){animation-delay:.06s}.panel:nth-child(3){animation-delay:.12s}
+  canvas{width:100%;height:54px;display:block;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand">
+        <div class="mark"><span class="flame">🔥</span>EMBER</div>
+      </div>
+      <div class="tag">A compliance-first, small-account swing trader. EMA(9/21) × RSI(14) on the 1-hour chart, ATR risk, paper by default.</div>
+    </div>
+    <div class="chips" id="chips"></div>
+  </header>
+
+  <div class="grid">
+    <!-- LEFT: equity + goal -->
+    <section class="panel">
+      <h2>Account Equity</h2>
+      <div class="equity mono"><span id="eqDollar">$1,000</span><small>.00</small></div>
+      <div class="delta mono" id="eqDelta">—</div>
+      <canvas id="spark" width="700" height="54"></canvas>
+
+      <div class="meta-row">
+        <div class="meta"><span>Settled cash</span><b class="mono" id="mSettled">—</b></div>
+        <div class="meta"><span>Pending (T+1)</span><b class="mono" id="mPending">—</b></div>
+        <div class="meta"><span>Drawdown</span><b class="mono" id="mDD">—</b></div>
+        <div class="meta"><span>Day P&amp;L</span><b class="mono" id="mDayPnl">—</b></div>
+      </div>
+
+      <div class="goal">
+        <div class="label"><span>Progress to goal</span><span id="goalPct">0%</span></div>
+        <div class="track"><div class="fill" id="goalFill" style="width:0%"></div></div>
+        <div class="label" style="margin-top:6px"><span class="mono">$<span id="goalStart">1,000</span></span><span class="mono">$<span id="goalEnd">25,000</span></span></div>
+        <div class="reality" id="reality">…</div>
+        <div class="meta-row" id="goalStats" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: compliance -->
+    <section class="panel">
+      <h2>Compliance Guardrails</h2>
+      <div class="kv"><span class="k">Account model</span><span class="v" id="cAccount">—</span></div>
+      <div class="kv"><span class="k">Trading style</span><span class="v" id="cStyle">—</span></div>
+      <div class="kv"><span class="k">Day trades / 5 biz-days</span><span class="v" id="cDT">—</span></div>
+      <div class="kv"><span class="k">PDT cap</span><span class="v" id="cCap">—</span></div>
+      <div class="kv"><span class="k">Deferred for settlement</span><span class="v" id="cGFB">—</span></div>
+      <div class="kv"><span class="k">Deferred for PDT</span><span class="v" id="cPDT">—</span></div>
+      <div class="kv"><span class="k">Consecutive losses</span><span class="v" id="cLoss">—</span></div>
+      <div class="kv"><span class="k">Engine status</span><span class="v" id="cStatus">—</span></div>
+    </section>
+
+    <!-- open positions -->
+    <section class="panel full">
+      <h2>Open Positions</h2>
+      <table><thead><tr>
+        <th>Symbol</th><th>Qty</th><th>Entry</th><th>Price</th><th>Stop</th><th>Target</th><th>Held&nbsp;h</th><th>P&amp;L</th><th>%</th>
+      </tr></thead><tbody id="openRows"></tbody></table>
+    </section>
+
+    <!-- strategy -->
+    <section class="panel">
+      <h2>Strategy</h2>
+      <div class="schips" id="schips"></div>
+    </section>
+
+    <!-- closed -->
+    <section class="panel">
+      <h2>Recent Closed Trades</h2>
+      <table><thead><tr>
+        <th>Symbol</th><th>P&amp;L</th><th>%</th><th>Reason</th><th>Held&nbsp;h</th>
+      </tr></thead><tbody id="closedRows"></tbody></table>
+    </section>
+
+    <!-- log -->
+    <section class="panel full">
+      <h2>Engine Log</h2>
+      <div class="log" id="log"></div>
+    </section>
+  </div>
+
+  <div class="foot">
+    EMBER runs as a <b>paper simulator</b> unless <span class="mono">LIVE_TRADING=true</span> with real broker keys.
+    Automated trading carries substantial risk of loss. Nothing here is financial advice.
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const money = n => '$' + Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const eqHist = [];
+
+function chip(txt, cls){ return `<span class="chip ${cls||''}">${txt}</span>`; }
+
+async function refresh(){
+  let s;
+  try { s = await (await fetch('/api/state')).json(); } catch(e){ return; }
+
+  // chips
+  const live = s.mode.startsWith('LIVE');
+  $('chips').innerHTML =
+    chip(`<b>${s.mode}</b>`, live?'live':'sim') +
+    chip(`acct <b>${s.account}</b>`) +
+    chip(`style <b>${s.style}</b>`) +
+    chip(s.marketOpen?'market <b>open</b>':'market <b>closed</b>', s.marketOpen?'open':'');
+
+  // equity + spark
+  const eq = s.equity;
+  $('eqDollar').textContent = '$' + Math.floor(eq).toLocaleString('en-US');
+  $('eqDollar').nextElementSibling.textContent = '.' + (eq.toFixed(2).split('.')[1]);
+  const pl = eq - s.goal.startCapital;
+  const plPct = (pl / s.goal.startCapital * 100);
+  $('eqDelta').innerHTML = `<span class="${pl>=0?'pos':'neg'}">${pl>=0?'▲':'▼'} ${money(Math.abs(pl))} (${plPct>=0?'+':''}${plPct.toFixed(1)}%) since start</span>`;
+
+  if(!eqHist.length || eqHist[eqHist.length-1]!==eq){ eqHist.push(eq); if(eqHist.length>120) eqHist.shift(); }
+  drawSpark();
+
+  $('mSettled').textContent = money(s.settledCash);
+  $('mPending').textContent = money(s.pendingSettlement);
+  $('mDD').textContent = s.risk.drawdownPct + '%';
+  $('mDD').className = 'mono ' + (s.risk.drawdownPct>10?'neg':'');
+  $('mDayPnl').innerHTML = `<span class="${s.risk.dailyRealizedPnL>=0?'pos':'neg'}">${money(s.risk.dailyRealizedPnL)}</span>`;
+
+  // goal
+  const pct = Math.max(0, Math.min(100, s.goal.progressPct));
+  $('goalPct').textContent = pct.toFixed(1) + '%';
+  $('goalFill').style.width = pct + '%';
+  $('goalStart').textContent = Number(s.goal.startCapital).toLocaleString('en-US');
+  $('goalEnd').textContent = Number(s.goal.goal).toLocaleString('en-US');
+  $('reality').textContent = s.goal.realityCheck;
+  const rz = s.goal.realized;
+  $('goalStats').innerHTML =
+    `<div class="meta"><span>Win rate</span><b class="mono">${rz.winRate===null?'—':rz.winRate+'%'}</b></div>` +
+    `<div class="meta"><span>Avg edge / trade</span><b class="mono ${rz.avgEdgePct>0?'pos':rz.avgEdgePct<0?'neg':''}">${rz.avgEdgePct===null?'—':(rz.avgEdgePct>0?'+':'')+rz.avgEdgePct+'%'}</b></div>` +
+    `<div class="meta"><span>Closed trades</span><b class="mono">${rz.closedTrades}</b></div>` +
+    `<div class="meta"><span>Proj. trades→goal</span><b class="mono">${s.goal.projectedTradesTo25x}</b></div>`;
+
+  // compliance
+  $('cAccount').textContent = s.compliance.account;
+  $('cStyle').textContent = s.compliance.style;
+  const dt = s.compliance.dayTradesLast5BizDays;
+  $('cDT').innerHTML = `<span class="${dt>=3?'badge-bad':dt>=2?'badge-warn':'badge-ok'}">${dt}</span>`;
+  $('cCap').textContent = s.compliance.pdtCap;
+  $('cGFB').textContent = s.compliance.goodFaithBlocks;
+  $('cPDT').textContent = s.compliance.pdtBlocks;
+  $('cLoss').innerHTML = `<span class="${s.risk.consecutiveLosses>=3?'badge-bad':''}">${s.risk.consecutiveLosses}</span>`;
+  $('cStatus').innerHTML = s.risk.halted
+    ? '<span class="badge-bad">HALTED</span>'
+    : s.risk.safeMode ? '<span class="badge-warn">SAFE MODE</span>' : '<span class="badge-ok">normal</span>';
+
+  // open positions
+  const ob = $('openRows');
+  if(!s.positions.length){ ob.innerHTML = `<tr><td colspan="9" class="empty">No open positions — waiting for a clean EMA/RSI setup.</td></tr>`; }
+  else ob.innerHTML = s.positions.map(p=>{
+    const cls = p.pnl>=0?'pos':'neg';
+    return `<tr><td class="sym">${p.symbol}</td><td>${p.qty}</td><td>${p.entry.toFixed(2)}</td>
+      <td>${p.price.toFixed(2)}</td><td>${p.stop.toFixed(2)}</td><td>${p.target.toFixed(2)}</td>
+      <td>${p.heldHours}</td><td class="${cls}">${money(p.pnl)}</td>
+      <td class="${cls}">${p.pnlPct>=0?'+':''}${p.pnlPct}%</td></tr>`;
+  }).join('');
+
+  // strategy chips
+  const st = s.strategy;
+  $('schips').innerHTML = [
+    `EMA <b>${st.EMA_FAST}/${st.EMA_SLOW}</b>`, `RSI <b>${st.RSI_PERIOD}</b> · band <b>${st.RSI_MIN}–${st.RSI_MAX}</b>`,
+    `stop <b>${st.STOP_ATR_MULT}×ATR</b>`, `target <b>${st.TP_ATR_MULT}×ATR</b>`,
+    `risk/trade <b>${(st.riskPerTrade*100).toFixed(1)}%</b>`, `max <b>${st.maxPositions}</b> positions`,
+    `timeframe <b>1h</b>`, `daily EMA <b>${st.DAILY_TREND_EMA}</b> filter`
+  ].map(t=>`<span class="schip">${t}</span>`).join('');
+
+  // closed
+  const cb = $('closedRows');
+  if(!s.closed.length){ cb.innerHTML = `<tr><td colspan="5" class="empty">No closed trades yet.</td></tr>`; }
+  else cb.innerHTML = s.closed.map(t=>{
+    const cls = t.pnl>=0?'pos':'neg';
+    return `<tr><td class="sym">${t.symbol}</td><td class="${cls}">${money(t.pnl)}</td>
+      <td class="${cls}">${t.pnlPct>=0?'+':''}${t.pnlPct}%</td>
+      <td><span class="reason">${t.reason}</span></td><td>${t.heldHours}</td></tr>`;
+  }).join('');
+}
+
+function drawSpark(){
+  const c = $('spark'), ctx = c.getContext('2d');
+  const w = c.width = c.clientWidth, h = c.height = 54;
+  ctx.clearRect(0,0,w,h);
+  if(eqHist.length<2) return;
+  const min = Math.min(...eqHist), max = Math.max(...eqHist), rng = (max-min)||1;
+  const x = i => i/(eqHist.length-1)*w;
+  const y = v => h-4 - ((v-min)/rng)*(h-10);
+  // area fill
+  const grad = ctx.createLinearGradient(0,0,0,h);
+  grad.addColorStop(0,'rgba(255,122,24,.35)'); grad.addColorStop(1,'rgba(255,122,24,0)');
+  ctx.beginPath(); ctx.moveTo(0,h);
+  eqHist.forEach((v,i)=>ctx.lineTo(x(i),y(v))); ctx.lineTo(w,h); ctx.closePath();
+  ctx.fillStyle=grad; ctx.fill();
+  // line
+  ctx.beginPath(); eqHist.forEach((v,i)=> i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));
+  ctx.strokeStyle='#ffb35c'; ctx.lineWidth=1.8; ctx.shadowColor='rgba(255,90,31,.7)'; ctx.shadowBlur=8; ctx.stroke();
+}
+
+async function refreshLog(){
+  let d; try { d = await (await fetch('/api/logs')).json(); } catch(e){ return; }
+  $('log').innerHTML = d.logs.slice(-60).reverse().map(l=>{
+    let cls=''; if(l.includes('[OPEN]'))cls='o'; else if(l.includes('[CLOSE]'))cls='c'; else if(l.includes('[KILL]')||l.includes('FAIL'))cls='k';
+    return `<div class="${cls}">${l.replace(/</g,'&lt;')}</div>`;
+  }).join('');
+}
+
+refresh(); refreshLog();
+setInterval(refresh, 5000);
+setInterval(refreshLog, 6000);
+window.addEventListener('resize', drawSpark);
+</script>
+</body>
+</html>
